@@ -181,6 +181,76 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .answer.wrong { background: var(--bad) !important; border-color: var(--bad) !important; color: #fff !important; }
 .answer.missed { border-color: var(--bad) !important; border-style: dashed; }
 
+/* Mental math: entry card on home */
+.extra-game {
+  display: flex; align-items: center; gap: 12px; width: 100%; margin: 4px 0 0; padding: 12px 14px; text-align: left;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.extra-game:active { transform: scale(.99); }
+.extra-game-icon {
+  width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--surface-2); color: var(--audio); font-size: 1.4rem; font-weight: 800;
+}
+.extra-game-text { flex: 1; display: flex; flex-direction: column; }
+.extra-game-text small { color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; }
+.extra-game svg { width: 20px; height: 20px; color: var(--muted); }
+
+/* Mental math: choose */
+.math-intro { margin: 4px 8px 16px; font-size: .92rem; }
+/* minmax(0, 1fr): long names like "Multiplication" must not widen a column past the screen. */
+.math-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.math-choice {
+  display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; text-align: left; min-width: 0;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.math-choice:active { transform: scale(.98); }
+.math-choice span:last-child { display: flex; flex-direction: column; min-width: 0; max-width: 100%; }
+.math-choice b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.math-choice small { color: var(--muted); font-size: .78rem; }
+.math-choice-wide { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 12px; }
+.math-op {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; flex-shrink: 0;
+  background: var(--accent); color: var(--accent-ink); font-size: 1.5rem; font-weight: 800;
+}
+
+/* Mental math: play */
+.math-timer {
+  width: 44px; text-align: center; font-weight: 800; font-size: 1.2rem; font-variant-numeric: tabular-nums;
+}
+.math-timer.low { color: var(--bad); }
+.math-time-bar { transition: width .25s linear; }
+.math-stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 0; }
+.math-problem {
+  margin: 0; font-size: clamp(2.2rem, 11vw, 3.4rem); font-weight: 800; font-variant-numeric: tabular-nums;
+  white-space: nowrap; letter-spacing: -.01em;
+}
+.math-input {
+  display: inline-block; min-width: 2.2ch; border-bottom: 3px solid var(--accent); text-align: left; color: var(--accent);
+}
+.math-problem.correct .math-input { color: var(--good); border-color: var(--good); }
+.math-problem.wrong .math-input { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
+.math-feedback { min-height: 1.6em; margin: 0; font-size: 1.15rem; font-weight: 700; color: var(--good); }
+.math-feedback.wrong { color: var(--bad); }
+.keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 0 20px; }
+.keypad button {
+  height: 60px; border-radius: 14px; border: 1px solid var(--border); background: var(--surface);
+  font-size: 1.5rem; font-weight: 700; touch-action: manipulation; font-variant-numeric: tabular-nums;
+}
+.keypad button:active { background: var(--surface-2); }
+.keypad .keypad-ok { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-size: 1.15rem; }
+
+/* Mental math: result */
+.math-levels { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-direction: column; gap: 8px; text-align: left; }
+.math-levels li {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+}
+.math-levels .math-op { width: 32px; height: 32px; font-size: 1.1rem; border-radius: 9px; }
+.math-levels .stat { flex: 1; color: var(--muted); font-size: .88rem; }
+.math-levels .change { font-weight: 700; font-size: .92rem; }
+.math-levels .change.up { color: var(--good); }
+.math-levels .change.down { color: var(--bad); }
+
 /* Result */
 .result-wrap { display: flex; flex-direction: column; height: 100%; padding-top: 32px; text-align: center; }
 .result-title { font-size: 1.7rem; margin: 6px 0 20px; }

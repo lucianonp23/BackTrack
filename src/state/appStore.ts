@@ -2,6 +2,8 @@
 // actions; it applies domain rules and persists through the repository.
 
 import { clampLevel, dayKey, nextLevel } from '../domain/engine';
+import { applyMathResult, scoreMathRound } from '../domain/math/scoring';
+import type { MathAnswer, MathRoundResult } from '../domain/math/types';
 import type { LetterMode, Profile, ProgressSnapshot, Round, RoundScore, Settings } from '../domain/types';
 import { newId } from '../data/ids';
 import type { ProgressRepository } from '../data/repository';
@@ -74,6 +76,16 @@ export class AppStore {
     await this.repo.saveProfile(this.data.profile);
     this.emit();
     return round;
+  }
+
+  /**
+   * Finish a mental-math round. Only the reached level per operation is kept:
+   * no round history, and nothing here touches n-back rounds or streaks.
+   */
+  async recordMathRound(answers: readonly MathAnswer[]): Promise<MathRoundResult> {
+    const result = scoreMathRound(answers, this.data.profile.mathLevels);
+    await this.updateProfile({ mathLevels: applyMathResult(this.data.profile.mathLevels, result) });
+    return result;
   }
 
   /** Manual level override (the "Level controls" setting). */

@@ -58,9 +58,81 @@
         <div class="tile"><span class="tile-value" id="home-best">1</span><span class="tile-label">highest level</span></div>
       </div>
 
+      <button class="extra-game" data-nav="math">
+        <span class="extra-game-icon" aria-hidden="true">±</span>
+        <span class="extra-game-text"><small>Extra game</small><b>Mental math</b></span>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+
       <div class="cta-wrap">
         <button class="btn btn-primary btn-lg" id="btn-play">Start round</button>
         <button class="btn btn-ghost" data-nav="howto">How to play</button>
+      </div>
+    </section>
+
+    <!-- MENTAL MATH: CHOOSE -->
+    <section class="view" id="view-math">
+      <header class="topbar">
+        <button class="icon-btn" data-nav="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+        <h2 class="topbar-title">Mental math</h2>
+        <span class="icon-btn-spacer"></span>
+      </header>
+      <div class="scroll">
+        <p class="muted center math-intro">Pick an operation and answer as many as you can in 60 seconds. Your level for each operation is saved.</p>
+        <div class="math-choices" id="math-choices">
+          <button class="math-choice" data-math-choice="add"><span class="math-op">+</span><span><b>Addition</b><small data-math-level="add">Level 1</small></span></button>
+          <button class="math-choice" data-math-choice="sub"><span class="math-op">−</span><span><b>Subtraction</b><small data-math-level="sub">Level 1</small></span></button>
+          <button class="math-choice" data-math-choice="mul"><span class="math-op">×</span><span><b>Multiplication</b><small data-math-level="mul">Level 1</small></span></button>
+          <button class="math-choice" data-math-choice="div"><span class="math-op">÷</span><span><b>Division</b><small data-math-level="div">Level 1</small></span></button>
+          <button class="math-choice math-choice-wide" data-math-choice="mixed"><span class="math-op">±</span><span><b>Mixed</b><small>All four, each at its own level</small></span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENTAL MATH: PLAY -->
+    <section class="view view-play" id="view-math-play">
+      <header class="play-top">
+        <button class="icon-btn" id="math-abort" aria-label="Stop round">
+          <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+        <div class="play-meta">
+          <span class="play-level" id="math-title">×</span>
+          <span class="play-count" id="math-score">0 correct</span>
+        </div>
+        <span class="math-timer" id="math-timer">60</span>
+      </header>
+      <div class="play-progress"><div class="play-progress-bar math-time-bar" id="math-time-bar"></div></div>
+
+      <div class="math-stage">
+        <p class="math-problem" id="math-problem" aria-live="polite"><span id="math-question">7 × 8</span> = <span class="math-input" id="math-input"></span></p>
+        <p class="math-feedback" id="math-feedback"></p>
+      </div>
+
+      <div class="keypad" id="keypad">
+        <button data-key="7">7</button><button data-key="8">8</button><button data-key="9">9</button>
+        <button data-key="4">4</button><button data-key="5">5</button><button data-key="6">6</button>
+        <button data-key="1">1</button><button data-key="2">2</button><button data-key="3">3</button>
+        <button data-key="back" aria-label="Delete">⌫</button><button data-key="0">0</button><button data-key="ok" class="keypad-ok">OK</button>
+      </div>
+    </section>
+
+    <!-- MENTAL MATH: RESULT -->
+    <section class="view" id="view-math-result">
+      <div class="result-wrap">
+        <p class="eyebrow" id="math-result-eyebrow">Mental math</p>
+        <h2 class="result-title" id="math-result-title">Time!</h2>
+        <div class="tiles">
+          <div class="tile"><span class="tile-value" id="math-res-correct">0</span><span class="tile-label">correct</span></div>
+          <div class="tile"><span class="tile-value" id="math-res-accuracy">0%</span><span class="tile-label">accuracy</span></div>
+          <div class="tile"><span class="tile-value" id="math-res-speed">0 s</span><span class="tile-label">per answer</span></div>
+        </div>
+        <ul class="math-levels" id="math-res-levels"></ul>
+        <p class="rules-note">≥ 90% raises the level · &lt; 75% lowers it · at least 5 answers needed</p>
+        <div class="cta-wrap">
+          <button class="btn btn-primary btn-lg" id="math-again">Play again</button>
+          <button class="btn btn-ghost" data-nav="math">Choose operation</button>
+          <button class="btn btn-ghost" data-nav="home">Back to n-back</button>
+        </div>
       </div>
     </section>
 

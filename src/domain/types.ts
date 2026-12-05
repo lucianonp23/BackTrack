@@ -1,6 +1,8 @@
 // Core domain types. Kept free of DOM and storage concerns so they can be
 // shared with a future backend (e.g. as the API contract for round uploads).
 
+import type { MathLevels } from './math/types';
+
 export type Letter = 'C' | 'H' | 'K' | 'L' | 'Q' | 'R' | 'S' | 'T';
 /** Cell index on the 3×3 grid, 0–8, row-major. The centre (4) is never used. */
 export type Position = 0 | 1 | 2 | 3 | 5 | 6 | 7 | 8;
@@ -85,6 +87,8 @@ export interface Profile {
   level: number;
   challengeStart: DayKey | null;
   tutorialSeen: boolean;
+  /** Mental-math side game: only the reached level per operation is kept. */
+  mathLevels: MathLevels;
   updatedAt: IsoDate;
 }
 

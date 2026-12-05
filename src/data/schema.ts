@@ -2,6 +2,8 @@
 // Bump SCHEMA_VERSION and add a step to `migrate` whenever the stored shape changes.
 
 import { clampLevel } from '../domain/engine';
+import { clampMathLevel, defaultMathLevels } from '../domain/math/scoring';
+import { MATH_OPS, type MathLevels } from '../domain/math/types';
 import { LETTER_MODES } from '../domain/types';
 import type { ChannelScore, LetterMode, Profile, ProgressSnapshot, Round, Settings, Theme, VoiceLang } from '../domain/types';
 import { newId } from './ids';
@@ -31,7 +33,7 @@ export function defaultSettings(): Settings {
 export function emptySnapshot(): ProgressSnapshot {
   return {
     schemaVersion: SCHEMA_VERSION,
-    profile: { level: 1, challengeStart: null, tutorialSeen: false, updatedAt: now() },
+    profile: { level: 1, challengeStart: null, tutorialSeen: false, mathLevels: defaultMathLevels(), updatedAt: now() },
     settings: defaultSettings(),
     rounds: [],
   };
@@ -100,12 +102,21 @@ function readRoundV2(raw: unknown): Round {
   };
 }
 
+/** Added after schema v2 shipped; missing or invalid entries fall back to level 1. */
+function readMathLevels(raw: unknown): MathLevels {
+  const levels = defaultMathLevels();
+  if (!isObject(raw)) return levels;
+  for (const op of MATH_OPS) levels[op] = clampMathLevel(num(raw[op], 1));
+  return levels;
+}
+
 function readV2(raw: Json): ProgressSnapshot {
   const p = isObject(raw['profile']) ? raw['profile'] : {};
   const profile: Profile = {
     level: clampLevel(num(p['level'], 1)),
     challengeStart: str(p['challengeStart']),
     tutorialSeen: bool(p['tutorialSeen'], false),
+    mathLevels: readMathLevels(p['mathLevels']),
     updatedAt: str(p['updatedAt']) ?? now(),
   };
   const rounds = Array.isArray(raw['rounds']) ? raw['rounds'].map(readRoundV2) : [];

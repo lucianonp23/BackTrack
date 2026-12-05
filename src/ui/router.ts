@@ -1,6 +1,8 @@
 import { els } from './dom';
 
-export type ViewName = 'home' | 'play' | 'result' | 'session' | 'stats' | 'settings' | 'howto';
+export type ViewName =
+  | 'home' | 'play' | 'result' | 'session' | 'stats' | 'settings' | 'howto'
+  | 'math' | 'math-play' | 'math-result';
 
 /**
  * Minimal view switcher: every screen is a <section id="view-NAME"> in

@@ -86,6 +86,19 @@ upload pending rounds in the background, pull on login) and swapping it in `main
 | Score | hits ÷ (hits + misses + false alarms) | design choice |
 | Letters | C H K L Q R S T, spoken (English or pt-BR), spoken + written in the square, or written only (silent mode) | design choice |
 
+### Mental math (side game)
+
+Reached from the "Extra game" card on the home screen; the n-back stays the main game.
+Pick `+`, `−`, `×`, `÷` or Mixed and answer as many as possible in 60 s on an on-screen
+keypad (or the keyboard). A wrong answer is shown struck through next to the correct one.
+
+- 8 levels per operation (`src/domain/math/generator.ts`); subtraction never goes
+  negative, division is always exact with a divisor ≥ 2.
+- Same thresholds as the n-back (≥ 90 % up, < 75 % down), applied per operation, and
+  only once an operation has at least 5 answers in the round.
+- Only the reached level per operation is stored (`profile.mathLevels`); no round
+  history, and it never affects n-back streaks or the 20-day challenge.
+
 "Observed" rules come from the string table of the reference app's Hermes bytecode
 (N-Back Challenge 1.13.6); its code wasn't decompiled. No code, text, branding or
 audio from it is used.

@@ -11,6 +11,7 @@ import type { AppContext } from './ui/context';
 import { mountDebugPanel } from './ui/debug';
 import { Router } from './ui/router';
 import { setupHome } from './ui/views/home';
+import { setupMath } from './ui/views/math/math';
 import { PlayView, type RoundResult } from './ui/views/play';
 import { setupResult } from './ui/views/result';
 import { setupSettings } from './ui/views/settings';
@@ -36,6 +37,7 @@ async function main(): Promise<void> {
   setupHome(ctx);
   setupStats(ctx);
   setupSettings(ctx);
+  setupMath(ctx);
   mountDebugPanel(speech);
 
   async function onRoundFinished(r: RoundResult): Promise<void> {
