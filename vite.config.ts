@@ -28,14 +28,15 @@ export default defineConfig({
       },
       workbox: {
         // Every built file is precached with a content hash, so updates are
-        // picked up reliably and the app works fully offline.
+        // picked up reliably and the app works fully offline. No runtime
+        // caching: answers from the API (accounts, progress) must stay live.
         globPatterns: ['**/*.{js,css,html,png,svg,webmanifest}'],
         navigateFallback: 'index.html',
       },
     }),
   ],
   test: {
-    include: ['tests/**/*.test.ts'],
+    include: ['tests/**/*.test.{ts,mjs}'],
     environment: 'node',
   },
 });

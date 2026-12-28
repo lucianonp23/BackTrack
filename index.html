@@ -38,6 +38,8 @@
         </div>
       </header>
 
+      <button class="notice" id="home-session" data-nav="account" hidden>Your session expired. Sign in to sync.</button>
+
       <div class="hero">
         <p class="eyebrow">N-back level</p>
         <p class="hero-level" id="home-level">1</p>
@@ -288,6 +290,16 @@
         <span class="icon-btn-spacer"></span>
       </header>
       <div class="scroll">
+        <!-- Account: shown by ui/views/account.ts only when the app is built with VITE_API_URL -->
+        <div class="card settings" id="account-card" hidden>
+          <h3>Account</h3>
+          <div class="row"><span><b id="account-title">Not signed in</b><small id="account-status"></small></span></div>
+          <button class="btn btn-ghost btn-sm" id="btn-account-open" data-nav="account">Sign in or create an account</button>
+          <button class="btn btn-ghost btn-sm" id="btn-sync-now">Sync now</button>
+          <button class="btn btn-ghost btn-sm" id="btn-sign-out">Sign out</button>
+          <button class="btn btn-danger btn-sm" id="btn-delete-account">Delete account</button>
+        </div>
+
         <div class="card settings">
           <h3>Appearance</h3>
           <div class="row"><span><b>Theme</b><small>Follow the device, or always light or dark</small></span>
@@ -352,7 +364,50 @@
           <button class="btn btn-ghost btn-sm" id="btn-new-challenge">Start a new 20-day challenge</button>
           <button class="btn btn-danger btn-sm" id="btn-reset">Erase all data</button>
         </div>
-        <p class="muted small center">All data stays on this device.</p>
+        <p class="muted small center" id="data-note">All data stays on this device.</p>
+      </div>
+    </section>
+
+    <!-- ACCOUNT: sign in, or ask for a link to sign up / recover the password -->
+    <section class="view" id="view-account">
+      <header class="topbar">
+        <button class="icon-btn" data-nav="settings" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+        <h2 class="topbar-title">Account</h2>
+        <span class="icon-btn-spacer"></span>
+      </header>
+      <div class="scroll">
+        <form class="card form" id="login-form">
+          <h3>Sign in</h3>
+          <p class="muted small">Keeps your progress on all your devices. The game works the same without an account.</p>
+          <label class="field">Email<input type="email" id="account-email" autocomplete="username" maxlength="254" required></label>
+          <label class="field">Password<input type="password" id="account-password" autocomplete="current-password" maxlength="200" required></label>
+          <p class="form-message" id="login-message" role="status"></p>
+          <button class="btn btn-primary" id="btn-login">Sign in</button>
+          <button type="button" class="btn btn-ghost" id="btn-google">Continue with Google</button>
+        </form>
+        <div class="card form">
+          <h3>New here, or forgot your password?</h3>
+          <p class="muted small">Type your email above. You’ll get a link to choose a password.</p>
+          <p class="form-message" id="link-message" role="status"></p>
+          <button class="btn btn-ghost" id="btn-email-link">Email me a link</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SET PASSWORD: opened by the link in the email -->
+    <section class="view" id="view-password">
+      <header class="topbar">
+        <button class="icon-btn" data-nav="home" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 18 9 12l6-6"/></svg></button>
+        <h2 class="topbar-title">Choose a password</h2>
+        <span class="icon-btn-spacer"></span>
+      </header>
+      <div class="scroll">
+        <form class="card form" id="password-form">
+          <p class="muted small">At least 10 characters. Use it with your email to sign in on your other devices, or in the app on your home screen.</p>
+          <label class="field">New password<input type="password" id="new-password" autocomplete="new-password" minlength="10" maxlength="200" required></label>
+          <p class="form-message" id="password-message" role="status"></p>
+          <button class="btn btn-primary" id="btn-set-password">Save and sign in</button>
+        </form>
       </div>
     </section>
 

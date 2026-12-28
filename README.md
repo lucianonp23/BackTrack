@@ -18,6 +18,27 @@ npm run icons        # regenerate public/icons/
 `.npmrc` sets `legacy-peer-deps=true` to avoid an npm 10.8 crash
 (`Cannot read properties of null (reading 'edgesOut')`) on Vite 8's optional peers.
 
+## Accounts and sync (optional)
+
+Accounts are off unless the build knows the address of the personal API:
+
+| `VITE_API_URL` | Result |
+|---|---|
+| not set | Device-only app: no account UI, no network requests. The sync code isn't even in the bundle |
+| `https://api.example.com` | *Settings → Account* appears, with sign-in and background sync |
+
+Vite reads it at **build time**, so changing it needs a new build. To try it locally, start
+the API with `BackTrack=http://localhost:8765` in its `APPS`, then:
+
+```bash
+cp .env.example .env.local   # VITE_API_URL=http://localhost:3000
+npm run dev
+```
+
+In production, set the variable in the host's build settings. The API must be on the same
+site as the app (`api.lucianopena.com` and `backtrack.lucianopena.com` are), because browsers
+don't send its session cookie from other sites.
+
 ## Deploy
 
 `npm run build`, then upload `dist/` to any static HTTPS host (GitHub Pages, Netlify,
@@ -40,34 +61,52 @@ src/
     stats.ts              statistics derived from the round log
   data/                   persistence
     repository.ts         ProgressRepository interface (the storage boundary)
-    localStorageRepository.ts   current implementation (device only)
+    localStorageRepository.ts   this device only
+    syncedRepository.ts   the same plus background sync: queue, upload, download
+    syncState.ts          what is still to be sent, and whose progress this is
+    merge.ts              how device and account progress become one (pure)
+    api.ts, contract.ts   HTTP client, and what the API accepts
     schema.ts             defaults, validation, versioned migrations
     ids.ts                UUIDs (with a non-HTTPS fallback)
-  state/appStore.ts       app state + actions; the only writer to the repository
-  services/               browser APIs: speech.ts (Web Speech), wakeLock.ts
+  state/
+    appStore.ts           app state + actions; the only writer to the repository
+    account.ts            sign-in, sign-out, account deletion
+  services/               browser APIs: speech.ts (Web Speech), wakeLock.ts, connection.ts
   ui/                     DOM only
     router.ts, dom.ts, charts.ts, debug.ts, context.ts
-    views/                home, play (round loop), result, stats, settings
-tests/                    Vitest: engine, schema migrations, store + repository
+    views/                home, play (round loop), result, stats, settings, account
+tests/                    Vitest: engine, schema migrations, store, sync (against a fake API), build
 ```
 
 Dependencies point inward: `ui → state → data → domain`. `domain` imports nothing.
 
-### Ready for a backend
+### How sync works
 
-Storage sits behind `ProgressRepository` (async), and `main.ts` is the only place
-that chooses an implementation. The data model is already sync-friendly:
+Storage sits behind `ProgressRepository`, and `main.ts` is the only place that chooses an
+implementation. With an API, `SyncedRepository` wraps the local one:
 
-- **Rounds are append-only** with client-generated UUIDs, so uploads are idempotent
-  (re-sending a round can't duplicate it) and two devices never conflict.
-- **Level, streaks and stats are derived** from rounds, so they never need syncing.
-- **Profile and settings carry `updatedAt`** for last-write-wins merges.
-- **`schemaVersion` + `parseSnapshot`** validate and migrate any stored or imported
-  data; old v1 data from the first JS version migrates automatically on load.
+- **Local first.** Every change is saved on the device and the game goes on. Sync runs in the
+  background: on opening the app, on coming back to it or online, and a second after a change.
+  If the API doesn't answer, it retries with growing intervals.
+- **A queue of what is missing, not a log of what happened.** `backtrack.sync` in
+  localStorage holds the ids of unconfirmed rounds and whether profile, settings or
+  everything (reset, import) changed. It is only cleared when the server confirms.
+- **Rounds are append-only** with client-generated UUIDs, so sending one twice doesn't duplicate it.
+- **Profile and settings: the most recent write wins** (`updatedAt`). Only things the person
+  changed are sent, so a new device never uploads its defaults over the account's values.
+- **A confirmed round that is no longer on the server was erased on another device**, so it is
+  erased here too. An unconfirmed one is kept and sent.
+- **Offline reset or import** is sent before anything else once there is a connection, and
+  replaces what the account had.
+- **Progress belongs to an account.** The first sign-in adds the device's anonymous progress to
+  the account (levels keep the highest of the two). Signing in as someone else swaps the
+  progress instead of mixing it; anything the previous account hadn't sent waits on the device
+  (`backtrack.parked`) until it signs in again.
+- **Signing out keeps the progress on the device.** Erasing or importing while signed out
+  affects only the device. An expired session changes nothing but asks for a new sign-in.
 
-Adding a backend later means writing a `SyncedRepository` (write locally first,
-upload pending rounds in the background, pull on login) and swapping it in `main.ts`.
-`src/domain/types.ts` can double as the API contract.
+The session is an `httpOnly` cookie the page can't read, so every sync starts by asking the
+API who is signed in. The service worker never caches API answers.
 
 ## Game rules
 

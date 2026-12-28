@@ -332,6 +332,24 @@ svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; 
 .switch:checked { background: var(--accent); border-color: var(--accent); }
 .switch:checked::after { transform: translateX(20px); }
 
+/* Account */
+.notice {
+  width: 100%; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--audio); background: transparent;
+  color: var(--text); font-size: .88rem; text-align: center;
+}
+.form { display: flex; flex-direction: column; gap: 10px; }
+.form p { margin: 0; }
+.field { display: flex; flex-direction: column; gap: 4px; font-size: .88rem; font-weight: 600; }
+/* 1rem or more: iOS zooms the page when focusing smaller text. */
+.field input {
+  width: 100%; padding: 12px; font-size: 1rem; font-weight: 400;
+  border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+}
+.form-message { font-size: .88rem; color: var(--good); }
+.form-message.error { color: var(--bad); }
+.form-message:empty { display: none; }
+.btn:disabled { opacity: .5; }
+
 /* How-to */
 .steps { padding-left: 20px; margin: 0 0 12px; line-height: 1.5; }
 .steps li { margin-bottom: 10px; }

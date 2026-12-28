@@ -17,7 +17,9 @@ const LETTER_MODE_HINTS: Record<LetterMode, string> = {
   show: 'Silent: letters are written inside the square',
 };
 
-export function setupSettings({ store, speech, router }: AppContext): void {
+export function setupSettings({ store, account, speech, router }: AppContext): void {
+  /** Erasing or importing also replaces what is in the account, on every device. */
+  const affectsAccount = () => account !== null && account.status.session !== 'none';
   const langSelect = el<HTMLSelectElement>('#lang-select');
   const voiceSelect = el<HTMLSelectElement>('#voice-select');
   const speed = el<HTMLInputElement>('#speed');
@@ -119,7 +121,8 @@ export function setupSettings({ store, speech, router }: AppContext): void {
     try {
       const json: unknown = JSON.parse(await file.text());
       const count = Array.isArray((json as { rounds?: unknown }).rounds) ? (json as { rounds: unknown[] }).rounds.length : 0;
-      if (!(await confirmDialog(`Replace current data with ${count} imported rounds?`, 'Import'))) return;
+      if (!(await confirmDialog(
+        `Replace current data ${affectsAccount() ? 'on this device and in your account ' : ''}with ${count} imported rounds?`, 'Import'))) return;
       await store.importData(json);
       toast('Data imported');
       render();
@@ -137,7 +140,8 @@ export function setupSettings({ store, speech, router }: AppContext): void {
   });
 
   el('#btn-reset').addEventListener('click', async () => {
-    if (!(await confirmDialog('Erase all rounds, levels and settings on this device? This cannot be undone.', 'Erase'))) return;
+    if (!(await confirmDialog(
+      `Erase all rounds, levels and settings on this device${affectsAccount() ? ' and in your account, for all your devices' : ''}? This cannot be undone.`, 'Erase'))) return;
     await store.reset();
     toast('All data erased');
     router.show('home');

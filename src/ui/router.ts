@@ -1,7 +1,7 @@
 import { els } from './dom';
 
 export type ViewName =
-  | 'home' | 'play' | 'result' | 'session' | 'stats' | 'settings' | 'howto'
+  | 'home' | 'play' | 'result' | 'session' | 'stats' | 'settings' | 'howto' | 'account' | 'password'
   | 'math' | 'math-play' | 'math-result';
 
 /**
