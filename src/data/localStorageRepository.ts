@@ -12,6 +12,8 @@ export const LEGACY_KEY = 'backtrack.v1';
 /** Device-only persistence. Keeps the whole snapshot in memory and writes it back on every change. */
 export class LocalStorageRepository implements ProgressRepository {
   private snapshot: ProgressSnapshot | null = null;
+  /** Last value this tab read or wrote; anything else in storage came from another tab. */
+  private seen: string | null = null;
 
   constructor(private readonly storage: KeyValueStore | null = safeLocalStorage()) {}
 
@@ -22,18 +24,18 @@ export class LocalStorageRepository implements ProgressRepository {
   }
 
   async appendRound(round: Round): Promise<void> {
-    const s = this.current();
+    const s = this.current;
     if (!s.rounds.some((r) => r.id === round.id)) s.rounds.push(round);
     this.write();
   }
 
   async saveProfile(profile: Profile): Promise<void> {
-    this.current().profile = profile;
+    this.current.profile = profile;
     this.write();
   }
 
   async saveSettings(settings: Settings): Promise<void> {
-    this.current().settings = settings;
+    this.current.settings = settings;
     this.write();
   }
 
@@ -51,7 +53,21 @@ export class LocalStorageRepository implements ProgressRepository {
     this.write();
   }
 
-  private current(): ProgressSnapshot {
+  /** Take over what another tab wrote. False when there is nothing new, or it can't be read. */
+  reload(): boolean {
+    try {
+      const raw = this.storage?.getItem(STORAGE_KEY) ?? null;
+      if (raw === null || raw === this.seen) return false;
+      this.snapshot = parseSnapshot(JSON.parse(raw));
+      this.seen = raw;
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** The stored progress. Read it, but change it only through the methods above. */
+  get current(): ProgressSnapshot {
     if (!this.snapshot) throw new Error('LocalStorageRepository used before load()');
     return this.snapshot;
   }
@@ -68,7 +84,9 @@ export class LocalStorageRepository implements ProgressRepository {
 
   private write(): void {
     try {
-      this.storage?.setItem(STORAGE_KEY, JSON.stringify(this.snapshot));
+      const raw = JSON.stringify(this.snapshot);
+      this.storage?.setItem(STORAGE_KEY, raw);
+      this.seen = raw;
     } catch (err) {
       // Private mode or quota exceeded: keep working in memory for this session.
       console.warn('Could not persist progress', err);
@@ -76,7 +94,7 @@ export class LocalStorageRepository implements ProgressRepository {
   }
 }
 
-function safeLocalStorage(): KeyValueStore | null {
+export function safeLocalStorage(): KeyValueStore | null {
   try {
     return globalThis.localStorage ?? null;
   } catch {

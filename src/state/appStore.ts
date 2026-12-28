@@ -22,10 +22,19 @@ export function effectiveSettings(s: Settings): Settings {
   return s.scientific ? { ...s, instantFeedback: false, levelControls: false, speed: 1 } : s;
 }
 
-const now = (): string => new Date().toISOString();
+/**
+ * Timestamp for a change to something last changed at `previous`. Always later,
+ * even if this device's clock is behind the one that made the previous change:
+ * the most recent write wins, and a deliberate change must not lose to its past.
+ */
+const changedAfter = (previous: string): string =>
+  new Date(Math.max(Date.now(), (Date.parse(previous) || 0) + 1)).toISOString();
+
+/** `external` is true when the change came from another device or tab, not from this app's own actions. */
+export type StoreListener = (external: boolean) => void;
 
 export class AppStore {
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Set<StoreListener>();
 
   private constructor(
     private readonly repo: ProgressRepository,
@@ -33,7 +42,12 @@ export class AppStore {
   ) {}
 
   static async open(repo: ProgressRepository): Promise<AppStore> {
-    return new AppStore(repo, await repo.load());
+    const store = new AppStore(repo, await repo.load());
+    repo.onExternalChange?.((snapshot) => {
+      store.data = snapshot;
+      store.emit(true);
+    });
+    return store;
   }
 
   get snapshot(): Readonly<ProgressSnapshot> { return this.data; }
@@ -41,13 +55,13 @@ export class AppStore {
   get settings(): Readonly<Settings> { return this.data.settings; }
   get rounds(): readonly Round[] { return this.data.rounds; }
 
-  subscribe(listener: () => void): () => void {
+  subscribe(listener: StoreListener): () => void {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   }
 
-  private emit(): void {
-    this.listeners.forEach((l) => l());
+  private emit(external = false): void {
+    this.listeners.forEach((l) => l(external));
   }
 
   /** Store a finished round and apply the levelling rule. */
@@ -70,10 +84,10 @@ export class AppStore {
       ...this.data.profile,
       level: round.nextLevel,
       challengeStart: this.data.profile.challengeStart ?? day,
-      updatedAt: now(),
+      updatedAt: changedAfter(this.data.profile.updatedAt),
     };
-    await this.repo.appendRound(round);
-    await this.repo.saveProfile(this.data.profile);
+    // Both start before any await, so a sync can't slip in between them.
+    await Promise.all([this.repo.appendRound(round), this.repo.saveProfile(this.data.profile)]);
     this.emit();
     return round;
   }
@@ -102,7 +116,7 @@ export class AppStore {
   }
 
   async updateSettings(patch: Partial<Omit<Settings, 'updatedAt'>>): Promise<void> {
-    this.data.settings = { ...this.data.settings, ...patch, updatedAt: now() };
+    this.data.settings = { ...this.data.settings, ...patch, updatedAt: changedAfter(this.data.settings.updatedAt) };
     await this.repo.saveSettings(this.data.settings);
     this.emit();
   }
@@ -121,13 +135,13 @@ export class AppStore {
   }
 
   async reset(): Promise<void> {
-    await this.repo.clear();
     this.data = emptySnapshot();
+    await this.repo.clear();
     this.emit();
   }
 
   private async updateProfile(patch: Partial<Omit<Profile, 'updatedAt'>>): Promise<void> {
-    this.data.profile = { ...this.data.profile, ...patch, updatedAt: now() };
+    this.data.profile = { ...this.data.profile, ...patch, updatedAt: changedAfter(this.data.profile.updatedAt) };
     await this.repo.saveProfile(this.data.profile);
     this.emit();
   }

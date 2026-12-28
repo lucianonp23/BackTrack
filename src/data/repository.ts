@@ -4,14 +4,11 @@ import type { Profile, ProgressSnapshot, Round, Settings } from '../domain/types
  * Persistence boundary for a user's progress. The app only talks to this
  * interface, so storage can change without touching UI or game code:
  *
- *   today:  LocalStorageRepository (device only)
- *   later:  IndexedDbRepository, or a SyncedRepository that writes locally
- *           first and uploads in the background (rounds are append-only with
- *           client-generated ids, so uploads are idempotent; profile and
- *           settings carry `updatedAt` for last-write-wins).
+ *   LocalStorageRepository   this device only
+ *   SyncedRepository         the same, plus background sync with an account
  *
- * Methods are async even though localStorage is sync, so a network- or
- * IndexedDB-backed implementation can drop in without changing callers.
+ * Writes apply before the first `await`: calling two of them in a row stores
+ * both, with no moment in between where only one is visible.
  */
 export interface ProgressRepository {
   load(): Promise<ProgressSnapshot>;
@@ -21,4 +18,6 @@ export interface ProgressRepository {
   /** Replace everything, e.g. after an import. */
   replace(snapshot: ProgressSnapshot): Promise<void>;
   clear(): Promise<void>;
+  /** Called when the progress changed without the app asking: another device or another tab. */
+  onExternalChange?(listener: (snapshot: ProgressSnapshot) => void): void;
 }
