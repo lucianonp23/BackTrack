@@ -189,7 +189,7 @@ export function setupAccount({ router }: AppContext, account: AccountStore): { h
       const text = `Delete the account ${scope.email}? This erases its data in every app that uses it: ${scope.apps.join(', ')}. `
         + 'The progress on this device stays until you erase it. This cannot be undone.';
       if (!(await confirmDialog(text, 'Delete account'))) return;
-      await account.deleteAccount();
+      await account.deleteAccount(scope.id);
       toast('Account deleted');
     } catch (err) {
       toast(describeError(err, { 401: 'Your session expired. Sign in again first.' }));

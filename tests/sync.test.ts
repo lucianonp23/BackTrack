@@ -394,8 +394,9 @@ describe('accounts on one device', () => {
     await d.login();
     await d.play();
     await d.sync();
-    expect(await d.account.deletionScope()).toEqual({ email: ANA, apps: ['BackTrack', 'NeuroPulse'] });
-    await d.account.deleteAccount();
+    const scope = await d.account.deletionScope();
+    expect(scope).toMatchObject({ email: ANA, apps: ['BackTrack', 'NeuroPulse'] });
+    await d.account.deleteAccount(scope.id);
     expect(api.users.has(ANA)).toBe(false);
     expect(d.account.status).toMatchObject({ email: null, session: 'none' });
     expect(d.ids).toHaveLength(1);
@@ -403,6 +404,15 @@ describe('accounts on one device', () => {
     await d.sync();
     expect(d.browser.requests).toEqual([]);
   });
+});
+
+it('only deletes the account that was confirmed, even if another tab signed in as someone else', async () => {
+  const d = await Device.open();
+  await d.login(ANA);
+  const { id } = await d.account.deletionScope();
+  await d.browser.fetch(`${api.url}/auth/login`, { method: 'POST', body: JSON.stringify({ email: RUI, password: PASSWORD }) });
+  await expect(d.account.deleteAccount(id)).rejects.toThrow();
+  expect([...api.users.keys()]).toEqual([ANA, RUI]);
 });
 
 describe('expired session', () => {

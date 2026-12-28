@@ -1,7 +1,7 @@
 // Account actions for the UI: who is signed in, and what that does to the
 // progress on this device. Failures reject with ApiError.
 
-import type { ApiClient } from '../data/api';
+import type { ApiClient, Me } from '../data/api';
 import type { SyncStatus, SyncedRepository } from '../data/syncedRepository';
 
 export type AuthHash =
@@ -56,13 +56,12 @@ export class AccountStore {
   }
 
   /** What `deleteAccount` would delete, to say so before asking for confirmation. */
-  async deletionScope(): Promise<{ email: string; apps: string[] }> {
-    const { email, apps } = await this.api.me();
-    return { email, apps };
-  }
+  deletionScope(): Promise<Me> { return this.api.me(); }
 
-  async deleteAccount(): Promise<void> {
+  /** `id` is the account the person confirmed: the cookie may have changed hands since. */
+  async deleteAccount(id: string): Promise<void> {
     await this.repo.exclusive(async () => {
+      if ((await this.api.me()).id !== id) throw new Error('Signed in to a different account');
       await this.api.deleteAccount();
       this.repo.accountDeleted();
     });
