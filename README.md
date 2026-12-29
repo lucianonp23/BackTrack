@@ -35,14 +35,18 @@ cp .env.example .env.local   # VITE_API_URL=http://localhost:3000
 npm run dev
 ```
 
-In production, set the variable in the host's build settings (on Cloudflare: the Worker's
-*Settings → Build → Variables*). *Continue with Google* only shows up if the API offers it. The API must be on the same
+Production builds take it from `.env.production`; a variable set in the environment wins, and
+an empty one (`VITE_API_URL= npm run build`) builds the device-only app. *Continue with Google*
+only shows up if the API offers it. The API must be on the same
 site as the app (`api.lucianopena.com` and `backtrack.lucianopena.com` are), because browsers
 don't send its session cookie from other sites.
 
 ## Deploy
 
-`npm run build`, then upload `dist/` to any static HTTPS host (GitHub Pages, Netlify,
+A push to `main` publishes to `backtrack.lucianopena.com`: Cloudflare Workers Builds runs
+`npm run build` and uploads `dist/`.
+
+To host it elsewhere, upload `dist/` to any static HTTPS host (GitHub Pages, Netlify,
 Cloudflare Pages, Vercel). The build uses relative paths, so a sub-path works too.
 
 - **iOS (Safari):** Share → *Add to Home Screen*.
