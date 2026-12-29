@@ -102,6 +102,8 @@ export function setupAccount({ router }: AppContext, account: AccountStore): { h
   router.onShow('account', () => {
     clearMessages();
     email.value ||= account.status.email ?? '';
+    // Offered only while the API has it set up. Left as it was when the API can't be reached.
+    account.googleAvailable().then((yes) => { el('#btn-google').hidden = !yes; }, () => {});
   });
 
   el('#login-form').addEventListener('submit', (e) => {

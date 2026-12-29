@@ -37,6 +37,8 @@ export class AccountStore {
     return this.signIn(() => this.api.setPassword(token, password));
   }
 
+  googleAvailable(): Promise<boolean> { return this.api.googleAvailable(); }
+
   /** Where to send the page for a Google login, or null if the API doesn't offer it. */
   async startGoogleLogin(): Promise<string | null> {
     if (!(await this.api.googleAvailable())) return null;

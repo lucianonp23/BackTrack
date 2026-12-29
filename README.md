@@ -35,7 +35,8 @@ cp .env.example .env.local   # VITE_API_URL=http://localhost:3000
 npm run dev
 ```
 
-In production, set the variable in the host's build settings. The API must be on the same
+In production, set the variable in the host's build settings (on Cloudflare: the Worker's
+*Settings → Build → Variables*). *Continue with Google* only shows up if the API offers it. The API must be on the same
 site as the app (`api.lucianopena.com` and `backtrack.lucianopena.com` are), because browsers
 don't send its session cookie from other sites.
 
